@@ -1,0 +1,64 @@
+:root {
+  --bg: #0b0f14;
+  --ink: #e7edf3;
+  --muted: #a9b3bd;
+  --brand: #2b6cb0;
+  --card: #121821;
+  --ring: rgba(43,108,176,.3);
+}
+* { box-sizing: border-box }
+html,body { margin:0; padding:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px }
+.section { padding: 40px 0 }
+h1,h2,h3 { margin: 0 0 12px }
+h2 { font-size: 28px }
+h3 { font-size: 20px }
+.tagline { color: var(--muted) }
+
+.hero { background: linear-gradient(180deg,#0e1420,#0b0f14); border-bottom: 1px solid #121821 }
+.hero .wrap { padding: 48px 16px; text-align: center }
+.btn { appearance: none; border: 1px solid #234d80; background: #1d3d67; color: #fff; border-radius: 10px; padding: 10px 16px; cursor: pointer }
+.btn-primary { background: var(--brand); border-color: var(--brand) }
+.btn:focus { outline: 3px solid var(--ring) }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 16px }
+.card { background: var(--card); border: 1px solid #1a2230; border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.16) }
+.card .icon { width: 40px; height: 40px; border-radius: 8px; margin-bottom: 8px; background: #203047 }
+.icon.hunt { background-image: url('../icons/hunt.svg'); background-size: cover }
+.icon.sights { background-image: url('../icons/sights.svg'); background-size: cover }
+.icon.stay { background-image: url('../icons/stay.svg'); background-size: cover }
+
+.season-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 12px }
+.season-card { background: #0f1620; border: 1px solid #1a2230; border-radius: 12px; padding: 12px 14px }
+.season-title { text-transform: uppercase; letter-spacing:.03em; color:#7fb4ff; font-weight: 700 }
+.season-period { color:#fff; font-weight:600 }
+.season-note { color:#cbd5e1 }
+
+.hunt-block { margin: 24px 0; padding: 14px; border: 1px solid #1a2230; border-radius: 12px; background: #0f1620 }
+.hunt-head { display:flex; gap: 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap }
+.price { background:#1b2840; border:1px solid #27406b; border-radius:8px; padding:4px 8px; color:#a0c4ff }
+
+.gallery-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:8px; margin-top:12px }
+.gallery-grid img { width:100%; height:140px; object-fit:cover; border-radius:8px; border:1px solid #1a2230; display:block }
+.gallery-grid a:focus { outline: 3px solid var(--ring) }
+
+.partner { text-align:center }
+.partner-link { color:#9bd; text-decoration:none; border-bottom:1px dashed #9bd }
+
+.contacts .copy { margin-top: 8px; color: var(--muted) }
+
+/* Видео/карта 16:9 */
+.ratio { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; border:1px solid #1a2230; background:#0f1620 }
+.ratio iframe { position:absolute; top:0; left:0; width:100%; height:100% }
+
+/* Модал */
+.modal[hidden]{ display:none }
+.modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center }
+.backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6) }
+.modal-card { position: relative; width: min(720px, 94vw); background: #0f1620; color:#e7edf3; border:1px solid #1a2230; border-radius: 14px; padding: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5) }
+.modal-close { position: absolute; right: 8px; top: 8px; background: transparent; border: 0; color: #cbd5e1; font-size: 20px; cursor: pointer }
+.modal-actions { display:flex; justify-content:flex-end; gap: 8px; margin-top: 8px }
+
+@media (max-width: 640px){
+  .gallery-grid { grid-template-columns: repeat(3,1fr) }
+}

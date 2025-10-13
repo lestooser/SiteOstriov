@@ -1,0 +1,4 @@
+.env
+hunt_app/outbox/
+__pycache__/
+*.pyc

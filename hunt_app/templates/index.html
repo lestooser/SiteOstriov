@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявление на охоту</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="brand">Охота — заявление</div>
+      <h1 class="site-title">Оформление заявления на охоту</h1>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+      {% for category, message in messages %}
+        <li class="flash {{ category }}">{{ message }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <div class="container">
+  <form method="post" id="mainForm" class="application-form">
+    <!-- Личные данные -->
+    <label>Имя (NAME)<span class="required">*</span>
+      <input type="text" name="name" required value="{{ old.get('name','') if old else '' }}">
+    </label>
+    <label>Фамилия (SECONDN)<span class="required">*</span>
+      <input type="text" name="secondn" value="{{ old.get('secondn','') if old else '' }}">
+    </label>
+    <label>Отчество (THIRDN)
+      <input type="text" name="thirdn" value="{{ old.get('thirdn','') if old else '' }}">
+    </label>
+    <label>Адрес регистрации (CURRENTADRESS)
+      <input type="text" name="currentadress" value="{{ old.get('currentadress','') if old else '' }}">
+    </label>
+    <label>Телефон (PHONE_NUMBER)
+      <input type="tel" name="phone_number" inputmode="tel" pattern="^\+?[0-9\s\-()]{7,20}$" value="{{ old.get('phone_number','') if old else '' }}">
+      <small class="hint">Формат: +7 900 000-00-00 или 89000000000</small>
+    </label>
+    <label>Участок (ZONE_NUMBER)
+      <input type="text" name="zone_number" value="{{ old.get('zone_number','') if old else '' }}">
+    </label>
+    <label>Охотничий билет серия (obSERIAL)
+      <input type="text" name="obSERIAL" value="{{ old.get('obSERIAL','') if old else '' }}">
+    </label>
+    <label>Охотничий билет номер (obNUMBER)
+      <input type="text" name="obNUMBER" value="{{ old.get('obNUMBER','') if old else '' }}">
+    </label>
+    <label>Охотничий билет дата (obDATE)
+      <input type="date" name="obDATE" value="{{ old.get('obDATE','') if old else '' }}">
+    </label>
+    <label>ИНН (INN_NUMBER)
+      <input type="text" name="inn_number" inputmode="numeric" pattern="^[0-9]{10}|[0-9]{12}$" maxlength="12" value="{{ old.get('inn_number','') if old else '' }}">
+      <small class="hint">10 или 12 цифр</small>
+    </label>
+    <label>Дата рождения (persDATE)<span class="required">*</span>
+      <input type="date" name="persDATE" value="{{ old.get('persDATE','') if old else '' }}">
+    </label>
+    <label>Паспорт серия (persSERIAL)
+      <input type="text" name="persSERIAL" inputmode="numeric" pattern="^[0-9]{4}$" maxlength="4" value="{{ old.get('persSERIAL','') if old else '' }}">
+      <small class="hint">4 цифры</small>
+    </label>
+    <label>Паспорт номер (persNUMBER)
+      <input type="text" name="persNUMBER" inputmode="numeric" pattern="^[0-9]{6}$" maxlength="6" value="{{ old.get('persNUMBER','') if old else '' }}">
+      <small class="hint">6 цифр</small>
+    </label>
+    <label>Кем выдан паспорт (persADRESS)
+      <input type="text" name="persADRESS" value="{{ old.get('persADRESS','') if old else '' }}">
+    </label>
+
+    <!-- Блок: список животных (вложен в ту же форму) -->
+    <hr />
+    <h3>Сведения о добываемых охотничьих ресурсах</h3>
+    <div>
+      <label for="animalSelect">Выберите животное</label>
+      <select id="animalSelect">
+        <option value="">— выбрать —</option>
+        <option value="Лось">Лось</option>
+        <option value="Кабан">Кабан</option>
+        <option value="Косуля">Косуля</option>
+        <option value="Олень">Олень</option>
+        <option value="Заяц">Заяц</option>
+      </select>
+      <label for="normaInput">Норма добычи в день</label>
+      <input id="normaInput" name="normaInput" type="number" min="0" />
+      <button type="button" id="addAnimalBtn">Добавить в список</button>
+    </div>
+
+    <table id="animalsTable">
+      <thead><tr><th>Животное</th><th>Норма/день</th><th>Действия</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- скрытые поля для отправки массива животных -->
+    <div id="hiddenFieldsContainer"></div>
+
+    <!-- Дата начала и общие опции -->
+    <!-- CURRENTDATE убран из формы — сервер автоматически подставляет сегодняшнюю дату -->
+    <div class="email-row">
+      <label class="email-label">Отправить на почту</label>
+      <div class="email-input-row">
+        <input type="email" name="mail_to" placeholder="example@email.ru" value="{{ old.get('mail_to','') if old else '' }}">
+        <label class="send-email-checkbox">
+          <input type="checkbox" name="send_email" checked>
+          Отправить документ на почту
+        </label>
+      </div>
+    </div>
+
+    <label>Дата начала охоты (huntStart)
+      <input id="huntStart" name="huntStart" type="date" value="{{ old.get('huntStart','') if old else '' }}">
+    </label>
+
+    <div style="margin-top:20px">
+      <button type="submit">Отправить заявление</button>
+    </div>
+  </form>
+  <footer class="site-footer">
+    <p>По шаблону: ohota-pskov.ru</p>
+  </footer>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const addBtn = document.getElementById('addAnimalBtn');
+  const sel = document.getElementById('animalSelect');
+  const norma = document.getElementById('normaInput');
+  const tbody = document.querySelector('#animalsTable tbody');
+  const hiddenContainer = document.getElementById('hiddenFieldsContainer');
+  const form = document.getElementById('mainForm');
+
+  function createHidden(name, value) {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = name; // имя: 'animals' или 'norma'
+    inp.value = value;
+    return inp;
+  }
+
+  addBtn.addEventListener('click', () => {
+    const animal = sel.value.trim();
+    const normaVal = norma.value.trim();
+    if (!animal) {
+      alert('Выберите животное');
+      return;
+    }
+    // добавить строку в таблицу
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${animal}</td><td>${normaVal}</td><td><button type="button" class="remove">Удалить</button></td>`;
+    tbody.appendChild(tr);
+
+    // добавить скрытые поля для отправки
+    hiddenContainer.appendChild(createHidden('animals', animal));
+    hiddenContainer.appendChild(createHidden('norma', normaVal));
+
+    // очистить выбор
+    norma.value = '';
+    // удалить опцию из селектора, чтобы нельзя было добавить дубликат
+    const option = sel.querySelector(`option[value="${animal}"]`);
+    if (option) option.remove();
+    sel.value = '';
+  });
+
+  // удаление
+  tbody.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('remove')) return;
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+    const idx = Array.from(tbody.children).indexOf(tr);
+    tr.remove();
+    // удалить соответствующие скрытые поля
+    const hidden = Array.from(hiddenContainer.children);
+    const animalsHidden = hidden.filter(i => i.name === 'animals');
+    const normaHidden = hidden.filter(i => i.name === 'norma');
+    if (animalsHidden[idx]) animalsHidden[idx].remove();
+    if (normaHidden[idx]) normaHidden[idx].remove();
+    // восстановить опцию в селекторе (чтобы её можно было добавить снова)
+    const removedAnimal = animalsHidden[idx] ? animalsHidden[idx].value : null;
+    if (removedAnimal) {
+      const opt = document.createElement('option');
+      opt.value = removedAnimal;
+      opt.textContent = removedAnimal;
+      sel.appendChild(opt);
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    if (tbody.children.length === 0) {
+      alert('Добавьте хотя бы одно животное в список');
+      e.preventDefault();
+    }
+  });
+});
+</script>
+</body>
+</html>

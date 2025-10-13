@@ -1,0 +1,128 @@
+{
+  "site": {
+    "title": "Охотничье хозяйство «Энергия»",
+    "tagline": "Охота на диких животных и боровую дичь. Площадь угодий ~35 000 га."
+  },
+  "cta": {
+    "button_text": "Заполнить заявление",
+    "open_mode": "modal",
+    "form_url": "/apply"
+  },
+  "services": [
+    {
+      "icon": "hunt",
+      "title": "Охота",
+      "text": "Возможность поохотиться на диких животных и птиц. Обитают пушные виды."
+    },
+    {
+      "icon": "sights",
+      "title": "Достопримечательности",
+      "text": "Рядом — Псков, Изборск, Остров, Печоры, Пушкинские горы."
+    },
+    {
+      "icon": "stay",
+      "title": "Размещение",
+      "text": "Три гостиницы разной ценовой категории рядом с территорией."
+    }
+  ],
+  "season_announces": [
+    {
+      "title": "Открыта охота",
+      "period": "с 01.09 по 01.10",
+      "note": "На благородного оленя на реву"
+    },
+    {
+      "title": "Открыта охота",
+      "period": "с первой субботы апреля на 10 дней",
+      "note": "На гуся и селезня"
+    },
+    {
+      "title": "Открыта охота",
+      "period": "с третьей субботы апреля на 10 дней",
+      "note": "На тетерева и вальдшнепа"
+    },
+    {
+      "title": "Загонная охота",
+      "period": "01.10 — 10.01",
+      "note": "Олень, лось, кабан, косуля"
+    }
+  ],
+  "hunt_types": [
+    {
+      "slug": "kosulya",
+      "title": "Охота на косулю",
+      "price": "от 10 000 руб",
+      "images": ["images/kosulya/1.jpg", "images/kosulya/2.jpg", "images/kosulya/3.jpg"]
+    },
+    {
+      "slug": "los",
+      "title": "Охота на лося",
+      "price": "от 50 000 руб",
+      "images": ["images/los/1.jpg", "images/los/2.jpg", "images/los/3.jpg"]
+    },
+    {
+      "slug": "kaban",
+      "title": "Охота на кабана",
+      "price": "от 20 000 руб",
+      "images": ["images/kaban/1.jpg", "images/kaban/2.jpg", "images/kaban/3.jpg"]
+    },
+    {
+      "slug": "bird",
+      "title": "Боровая и водоплавающая дичь",
+      "price": "по запросу",
+      "images": ["images/bird/1.jpg", "images/bird/2.jpg", "images/bird/3.jpg"]
+    }
+  ],
+  "gallery": {
+    "enabled": true,
+    "images": [
+      "images/gallery/01.jpg",
+      "images/gallery/02.jpg",
+      "images/gallery/03.jpg",
+      "images/gallery/04.jpg",
+      "images/gallery/05.jpg",
+      "images/gallery/06.jpg",
+      "images/gallery/07.jpg",
+      "images/gallery/08.jpg",
+      "images/gallery/09.jpg",
+      "images/gallery/10.jpg",
+      "images/gallery/11.jpg",
+      "images/gallery/12.jpg"
+    ]
+  },
+  "sights": [
+    {
+      "name": "Псков",
+      "images": ["images/sights/pskov/1.jpg","images/sights/pskov/2.jpg","images/sights/pskov/3.jpg","images/sights/pskov/4.jpg"]
+    },
+    {
+      "name": "Изборск",
+      "images": ["images/sights/izborsk/1.jpg","images/sights/izborsk/2.jpg","images/sights/izborsk/3.jpg"]
+    },
+    {
+      "name": "Печоры",
+      "images": ["images/sights/pechory/1.jpg","images/sights/pechory/2.jpg","images/sights/pechory/3.jpg"]
+    },
+    {
+      "name": "Пушкинские горы",
+      "images": ["images/sights/pushgory/1.jpg","images/sights/pushgory/2.jpg","images/sights/pushgory/3.jpg"]
+    }
+  ],
+  "video": {
+    "enabled": true,
+    "embed_html": "<div class=\"ratio\"><iframe src=\"https://www.youtube.com/embed/VIDEO_ID\" title=\"Видео\" frameborder=\"0\" allowfullscreen></iframe></div>"
+  },
+  "map": {
+    "enabled": true,
+    "embed_html": "<div class=\"ratio\"><iframe src=\"https://yandex.ru/map-widget/v1/?um=constructor%3AMAP_EMBED_ID&source=constructor\" frameborder=\"0\"></iframe></div>"
+  },
+  "partner": {
+    "name": "ООО «НИПИО»",
+    "url": "http://nipioour.ru"
+  },
+  "contacts": {
+    "email": "ohota-pskov@yandex.ru",
+    "address": "Санкт-Петербург, ул. Рубинштейна, дом 15-17, помещение 37 Н",
+    "copyright": "© 2020 Охотничье хозяйство ЭНЕРГИЯ"
+  }
+}

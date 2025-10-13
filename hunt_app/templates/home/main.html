@@ -1,0 +1,182 @@
+{% set c = content or {} %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{{ c.site.title if c.site else "Охота" }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="{{ url_for('static', filename='css/home.css') }}" rel="stylesheet">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>{{ c.site.title }}</h1>
+      <p class="tagline">{{ c.site.tagline }}</p>
+      <button id="open-application" class="btn btn-primary">
+        {{ c.cta.button_text if c.cta else "Заполнить заявление" }}
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- К вашим услугам -->
+    {% if c.services %}
+    <section class="services section">
+      <div class="wrap">
+        <h2>К вашим услугам</h2>
+        <div class="cards">
+          {% for s in c.services %}
+          <article class="card">
+            <div class="icon {{ s.icon }}"></div>
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.text }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Сезонные анонсы -->
+    {% if c.season_announces %}
+    <section class="season section">
+      <div class="wrap season-grid">
+        {% for a in c.season_announces %}
+          <div class="season-card">
+            <div class="season-title">{{ a.title }}</div>
+            <div class="season-period">{{ a.period }}</div>
+            <div class="season-note">{{ a.note }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Виды охоты -->
+    {% if c.hunt_types %}
+    <section class="hunts section">
+      <div class="wrap">
+        <h2>Виды охоты</h2>
+        {% for h in c.hunt_types %}
+          <div class="hunt-block">
+            <div class="hunt-head">
+              <h3>{{ h.title }}</h3>
+              {% if h.price %}<div class="price">{{ h.price }}</div>{% endif %}
+            </div>
+            {% if h.images %}
+            <div class="gallery-grid">
+              {% for img in h.images %}
+                <a href="{{ url_for('static', filename=img) }}" class="lightbox">
+                  <img src="{{ url_for('static', filename=img) }}" loading="lazy" alt="">
+                </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Общая галерея -->
+    {% if c.gallery and c.gallery.enabled and c.gallery.images %}
+    <section class="section">
+      <div class="wrap">
+        <h2>Галерея</h2>
+        <div class="gallery-grid">
+          {% for img in c.gallery.images %}
+            <a href="{{ url_for('static', filename=img) }}" class="lightbox">
+              <img src="{{ url_for('static', filename=img) }}" loading="lazy" alt="">
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Достопримечательности -->
+    {% if c.sights %}
+    <section class="sights section">
+      <div class="wrap">
+        <h2>Достопримечательности</h2>
+        {% for s in c.sights %}
+          <h3>{{ s.name }}</h3>
+          <div class="gallery-grid">
+            {% for img in s.images %}
+              <a href="{{ url_for('static', filename=img) }}" class="lightbox">
+                <img src="{{ url_for('static', filename=img) }}" loading="lazy" alt="">
+              </a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Видео -->
+    {% if c.video and c.video.enabled and c.video.embed_html %}
+    <section class="section">
+      <div class="wrap">
+        <h2>Видео</h2>
+        {{ c.video.embed_html|safe }}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Карта -->
+    {% if c.map and c.map.enabled and c.map.embed_html %}
+    <section class="section">
+      <div class="wrap">
+        <h2>Карта</h2>
+        {{ c.map.embed_html|safe }}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Партнёр -->
+    {% if c.partner %}
+    <section class="partner section">
+      <div class="wrap">
+        <a href="{{ c.partner.url }}" target="_blank" rel="noopener" class="partner-link">Наш партнёр: {{ c.partner.name }}</a>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Контакты -->
+    {% if c.contacts %}
+    <section class="contacts section">
+      <div class="wrap">
+        <h2>Контакты</h2>
+        {% if c.contacts.email %}<div>Email: {{ c.contacts.email }}</div>{% endif %}
+        {% if c.contacts.address %}<div>Адрес: {{ c.contacts.address }}</div>{% endif %}
+        {% if c.contacts.copyright %}<div class="copy">{{ c.contacts.copyright }}</div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <!-- Модальное окно (пока без связки с вашей формой) -->
+  <div id="application-modal" class="modal" hidden>
+    <div class="backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="1" aria-label="Закрыть">×</button>
+      <h3>Заполнить заявление</h3>
+      <div class="modal-body">
+        <p>Здесь откроем готовую форму из app.py (подвяжем переход позже).</p>
+        <p>Сейчас это заглушка для UX (механика открытия/закрытия).</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close="1">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__HOME_CONFIG__ = {
+      open_mode: "iframe",
+      form_url: "{{ form_url }}"
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+</html>
