@@ -8,6 +8,15 @@
   <link href="{{ url_for('static', filename='css/home.css') }}" rel="stylesheet">
 </head>
 <body>
+  <!-- Панель администратора -->
+  {% if current_user and current_user.is_authenticated %}
+  <div class="admin-panel">
+    <div class="admin-controls">
+      <a href="/admin/" class="admin-link">Админ-панель</a>
+      <a href="/admin/logout" class="admin-link">Выйти</a>
+    </div>
+  {% endif %}
+  
   <header class="hero">
     <div class="wrap">
       <h1>{{ c.site.title }}</h1>
@@ -171,6 +180,32 @@
     </div>
   </div>
 
+  <style>
+    .admin-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      background: #0b0f14;
+      padding: 10px 20px;
+      z-index: 1000;
+      width: auto;
+    }
+    
+    .admin-controls {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .admin-link {
+      color: #e7edf3;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    
+    .admin-link:hover {
+      color: #4299e1;
+    }
+  </style>
   <script>
     window.__HOME_CONFIG__ = {
       open_mode: "iframe",

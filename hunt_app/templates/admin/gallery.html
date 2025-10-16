@@ -1,0 +1,224 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Управление галереей - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Управление галереей</h1>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title">Загруженные изображения</h5>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                        <i class="bi bi-upload"></i> Загрузить изображения
+                    </button>
+                </div>
+                
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" id="galleryEnabled" {% if content.gallery and content.gallery.enabled %}checked{% endif %}>
+                    <label class="form-check-label" for="galleryEnabled">Включить галерею на сайте</label>
+                </div>
+                
+                <div class="row" id="gallery-container">
+                    {% if content.gallery and content.gallery.images %}
+                        {% for img in content.gallery.images %}
+                        <div class="col-md-3 col-sm-4 col-6 mb-4" data-img-path="{{ img }}">
+                            <div class="card h-10">
+                                <img src="{{ url_for('static', filename=img) }}" class="card-img-top" alt="Изображение" style="height: 200px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        <small class="text-muted">{{ img.split('/')[-1] }}</small>
+                                    </div>
+                                    <div class="mt-auto d-flex justify-content-between">
+                                        <button class="btn btn-sm btn-outline-primary" data-img-url="{{ url_for('static', filename=img) }}" onclick="previewImage(this)">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteGalleryImage(this, '{{ img }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Галерея пуста. Загрузите изображения для отображения.
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно загрузки -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Загрузить изображения</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Выберите изображения</label>
+                        <input type="file" class="form-control" id="fileInput" name="files" multiple accept="image/*">
+                        <div class="form-text">Можно выбрать несколько изображений. Поддерживаются форматы JPG, PNG, GIF.</div>
+                    </div>
+                    
+                    <div class="progress d-none" id="uploadProgress">
+                        <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="uploadImages()">Загрузить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно предпросмотра -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Предпросмотр изображения</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="previewImageElement" src="" class="img-fluid" alt="Предпросмотр">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Глобальные переменные для URL-адресов
+const ADMIN_FILES_UPLOAD_URL = "{{ url_for('admin.upload_file') }}";
+const ADMIN_FILES_DELETE_URL = "{{ url_for('admin.delete_file') }}";
+const ADMIN_CONTENT_EDIT_URL = "{{ url_for('admin.edit_content') }}";
+
+// Функция для предпросмотра изображения
+function previewImage(button) {
+    const imgSrc = button.getAttribute('data-img-url');
+    document.getElementById('previewImageElement').src = imgSrc;
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    modal.show();
+}
+
+// Функция для загрузки изображений
+function uploadImages() {
+    const formData = new FormData();
+    const files = document.getElementById('fileInput').files;
+    
+    if (files.length === 0) {
+        alert('Пожалуйста, выберите файлы для загрузки');
+        return;
+    }
+    
+    for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i]);
+    }
+    
+    // Показать прогресс-бар
+    const progressDiv = document.getElementById('uploadProgress');
+    const progressBar = progressDiv.querySelector('.progress-bar');
+    progressDiv.classList.remove('d-none');
+    
+    // Отправить запрос
+    fetch(ADMIN_FILES_UPLOAD_URL, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Изображения успешно загружены');
+            location.reload();
+        } else {
+            alert('Ошибка при загрузке: ' + result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при загрузке изображений');
+    })
+    .finally(() => {
+        // Скрыть прогресс-бар
+        progressDiv.classList.add('d-none');
+    });
+}
+
+// Функция для удаления изображения из галереи
+function deleteGalleryImage(button, imgPath) {
+    if (confirm('Вы уверены, что хотите удалить это изображение?')) {
+        fetch(ADMIN_FILES_DELETE_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                filepath: imgPath
+            })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('Изображение успешно удалено');
+                location.reload();
+            } else {
+                alert('Ошибка при удалении: ' + result.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при удалении изображения');
+        });
+    }
+}
+
+// Обработка переключения состояния галереи
+document.getElementById('galleryEnabled').addEventListener('change', function() {
+    const isEnabled = this.checked;
+    
+    fetch(ADMIN_CONTENT_EDIT_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            content_type: 'gallery',
+            content_key: 'gallery',
+            content_data: JSON.stringify({ enabled: isEnabled })
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Настройки галереи сохранены');
+        } else {
+            alert('Ошибка при сохранении: ' + result.error);
+            // Восстановить предыдущее состояние чекбокса
+            this.checked = !isEnabled;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при сохранении настроек галереи');
+        // Восстановить предыдущее состояние чекбокса
+        this.checked = !isEnabled;
+    });
+});
+</script>
+{% endblock %}

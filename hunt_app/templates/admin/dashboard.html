@@ -1,0 +1,168 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Дашборд - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Дашборд администратора</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Всего изменений</h6>
+                        <h3>{{ total_changes }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-pencil-square" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Администраторов</h6>
+                        <h3>{{ total_admins }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Последние изменения</h6>
+                        <h3>{{ recent_changes|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Активные сессии</h6>
+                        <h3>1</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-shield-lock" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Последние изменения</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_changes %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Пользователь</th>
+                                    <th>Тип контента</th>
+                                    <th>Действие</th>
+                                    <th>Описание</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for change in recent_changes %}
+                                <tr>
+                                    <td>{{ change.changed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                    <td>{{ change.admin.username }}</td>
+                                    <td>{{ change.content_type }}</td>
+                                    <td>
+                                        {% if change.action == 'create' %}
+                                            <span class="badge bg-success">Создание</span>
+                                        {% elif change.action == 'update' %}
+                                            <span class="badge bg-primary">Обновление</span>
+                                        {% elif change.action == 'delete' %}
+                                            <span class="badge bg-danger">Удаление</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ change.action }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ change.version.change_description if change.version and change.version.change_description else 'Без описания' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Нет недавних изменений</p>
+                {% endif %}
+            </div>
+        </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.content') }}" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-text"></i> Редактировать контент
+                    </a>
+                    <a href="{{ url_for('admin.files') }}" class="btn btn-secondary">
+                        <i class="bi bi-files"></i> Управление файлами
+                    </a>
+                    <a href="{{ url_for('admin.content_history') }}" class="btn btn-info">
+                        <i class="bi bi-clock-history"></i> История изменений
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Статистика контента</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Виды охоты
+                        <span class="badge bg-primary rounded-pill">{{ content_stats.hunt_types|default(0) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Сезонные анонсы
+                        <span class="badge bg-primary rounded-pill">{{ content_stats.season_announces|default(0) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Услуги
+                        <span class="badge bg-primary rounded-pill">{{ content_stats.services|default(0) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Достопримечательности
+                        <span class="badge bg-primary rounded-pill">{{ content_stats.sights|default(0) }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

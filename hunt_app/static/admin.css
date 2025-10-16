@@ -1,0 +1,270 @@
+/* Стили для админ-панели */
+
+:root {
+  --admin-bg: #0b0f14;
+  --admin-ink: #e7edf3;
+  --admin-muted: #a9b3bd;
+  --admin-brand: #2b6cb0;
+  --admin-card: #121821;
+  --admin-ring: rgba(43,108,176,.3);
+  --admin-success: #48bb78;
+  --admin-warning: #ecc94b;
+  --admin-danger: #f565;
+  --admin-info: #4299e1;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.bg-dark {
+  background-color: #1a202c !important;
+}
+
+.navbar-brand {
+ font-weight: 600;
+}
+
+.card {
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+ border: 1px solid rgba(0,0,0,.125);
+}
+
+.card-header {
+ background-color: #f8f9fc;
+  border-bottom: 1px solid #e3e6f0;
+}
+
+.btn {
+  border-radius: 0.35rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background-color: #4e73df;
+  border-color: #4e73df;
+}
+
+.btn-primary:hover {
+  background-color: #2e59d9;
+  border-color: #2e59d9;
+}
+
+.btn-outline-primary {
+  color: #4e73df;
+  border-color: #4e73df;
+}
+
+.btn-outline-primary:hover {
+  background-color: #4e73df;
+  border-color: #4e73df;
+}
+
+.btn-success {
+  background-color: #1cc88a;
+  border-color: #1cc88a;
+}
+
+.btn-success:hover {
+  background-color: #169c6d;
+  border-color: #169c6d;
+}
+
+.btn-info {
+  background-color: #36b9cc;
+  border-color: #36b9cc;
+}
+
+.btn-info:hover {
+  background-color: #2a93a3;
+  border-color: #2a93a3;
+}
+
+.btn-warning {
+  background-color: #f6c23e;
+  border-color: #f6c23e;
+}
+
+.btn-warning:hover {
+  background-color: #e0a800;
+  border-color: #e0a800;
+}
+
+.btn-danger {
+  background-color: #e74a3b;
+  border-color: #e74a3b;
+}
+
+.btn-danger:hover {
+  background-color: #d13a2b;
+  border-color: #d13a2b;
+}
+
+.badge {
+  padding: 0.35em 0.65em;
+}
+
+.table th {
+  border-top: 0;
+  font-weight: 600;
+  color: #5a5c69;
+}
+
+.alert {
+  border: none;
+  border-radius: 0.35rem;
+}
+
+.form-control, .form-select {
+  border-radius: 0.35rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #bac8f3;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.pagination .page-link {
+  color: #4e73df;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #4e73df;
+  border-color: #4e73df;
+}
+
+.nav-tabs .nav-link {
+  border: 1px solid transparent;
+  border-top-left-radius: 0.35rem;
+  border-top-right-radius: 0.35rem;
+}
+
+.nav-tabs .nav-link.active {
+  background-color: #fff;
+  border-color: #ddd #ddd #fff;
+  color: #4e73df;
+}
+
+.progress {
+  border-radius: 0.35rem;
+}
+
+/* Специфичные стили для админ-панели */
+.admin-main {
+  padding-top: 56px;
+}
+
+.alert-container {
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+.card-img-top {
+  object-fit: cover;
+  height: 200px;
+}
+
+.h-10 {
+  height: 100%;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .container-fluid {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  
+  .d-md-none {
+    display: none !important;
+  }
+  
+  .d-sm-block {
+    display: block !important;
+  }
+  
+  .col-sm-4 {
+    flex: 0 auto;
+    width: 50%;
+  }
+  
+  .col-sm-6 {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+/* Стили для модальных окон */
+.modal-xl {
+  max-width: 90%;
+}
+
+/* Стили для прогресс-бара */
+.progress {
+  height: 20px;
+}
+
+/* Стили для таблицы истории изменений */
+.table-responsive {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* Стили для кнопок действий в таблицах */
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border-radius: 0.2rem;
+}
+
+/* Стили для карточек контента */
+.content-card {
+  transition: transform 0.2s;
+}
+
+.content-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Стили для навигации админ-панели */
+.navbar-nav .nav-item .nav-link {
+  padding: 0.5rem 1rem;
+}
+
+.navbar-nav .dropdown-menu {
+  border: none;
+ box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+}
+
+/* Стили для заголовков */
+.d-flex.justify-content-between.flex-wrap.flex-md-nowrap.align-items-center.pt-3.pb-2.mb-3.border-bottom {
+  border-bottom: 1px solid #e3e6f0 !important;
+  padding-bottom: 1rem !important;
+ margin-bottom: 1.5rem !important;
+}
+
+/* Стили для дашборда */
+.card.text-white.bg-primary, .card.text-white.bg-success, .card.text-white.bg-info, .card.text-white.bg-warning {
+  border: none;
+  box-shadow: 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card.text-white .card-body {
+  padding: 1.25rem;
+}
+
+/* Стили для переключателей */
+.form-switch .form-check-input {
+  height: 1.5em;
+}
+
+/* Стили для изображений в галерее */
+.gallery-image {
+  transition: transform 0.2s;
+}
+
+.gallery-image:hover {
+  transform: scale(1.05);
+}

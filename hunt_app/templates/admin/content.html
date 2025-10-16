@@ -1,0 +1,665 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Редактирование контента - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Редактирование контента</h1>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="contentTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="hunt-types-tab" data-bs-toggle="tab" data-bs-target="#hunt-types" type="button" role="tab">Виды охоты</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="news-tab" data-bs-toggle="tab" data-bs-target="#news" type="button" role="tab">Новости</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="gallery-tab" data-bs-toggle="tab" data-bs-target="#gallery" type="button" role="tab">Галерея</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="services-tab" data-bs-toggle="tab" data-bs-target="#services" type="button" role="tab">Услуги</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="sights-tab" data-bs-toggle="tab" data-bs-target="#sights" type="button" role="tab">Достопримечательности</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="site-tab" data-bs-toggle="tab" data-bs-target="#site" type="button" role="tab">Настройки сайта</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="contentTabsContent">
+            <!-- Виды охоты -->
+            <div class="tab-pane fade show active" id="hunt-types" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Виды охоты</h2>
+                    <button class="btn btn-primary" onclick="addHuntType()">
+                        <i class="bi bi-plus-circle"></i> Добавить вид охоты
+                    </button>
+                </div>
+                
+                <div class="row" id="hunt-types-container">
+                    {% for hunt_type in content.hunt_types|default([]) %}
+                    <div class="col-md-6 col-lg-4 mb-4" data-key="{{ hunt_type.slug }}">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ hunt_type.title }}</h5>
+                                <p class="card-text">Цена: {{ hunt_type.price }}</p>
+                                <div class="d-flex justify-content-between">
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editHuntType(this)"
+                                        data-title="{{ hunt_type.title }}"
+                                        data-price="{{ hunt_type.price }}"
+                                        data-slug="{{ hunt_type.slug }}"
+                                        data-description="{{ hunt_type.description|default('') }}">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteHuntType(this, '{{ hunt_type.slug }}')">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Новости -->
+            <div class="tab-pane fade" id="news" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Новости и сезонные анонсы</h2>
+                    <button class="btn btn-primary" onclick="addNews()">
+                        <i class="bi bi-plus-circle"></i> Добавить новость
+                    </button>
+                </div>
+                
+                <div class="row" id="news-container">
+                    {% for news in content.season_announces|default([]) %}
+                    <div class="col-md-6 col-lg-4 mb-4" data-key="{{ news.slug }}">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ news.title }}</h5>
+                                <p class="card-text">{{ news.note[:100] }}{% if news.note|length > 100 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between">
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editNews(this)"
+                                        data-title="{{ news.title }}"
+                                        data-description="{{ news.description|default('') }}"
+                                        data-slug="{{ news.slug }}">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteNews(this, '{{ news.slug }}')">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Галерея -->
+            <div class="tab-pane fade" id="gallery" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Галерея</h2>
+                </div>
+                
+                <div class="row" id="gallery-container">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="galleryEnabled" {% if content.gallery and content.gallery.enabled %}checked{% endif %}>
+                                    <label class="form-check-label" for="galleryEnabled">Включить галерею</label>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Изображения галереи</label>
+                                    <div class="row" id="gallery-images">
+                                        {% for img in content.gallery.images|default([]) if content.gallery %}
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card">
+                                                <img src="{{ url_for('static', filename=img) }}" class="card-img-top" alt="Изображение">
+                                                <div class="card-body p-2">
+                                                    <button class="btn btn-sm btn-outline-danger w-100" onclick="removeGalleryImage(this, '{{ img }}')">
+                                                        <i class="bi bi-trash"></i> Удалить
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button class="btn btn-outline-primary" onclick="addGalleryImage()">
+                                        <i class="bi bi-plus-circle"></i> Добавить изображение
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            <!-- Услуги -->
+            <div class="tab-pane fade" id="services" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Услуги</h2>
+                    <button class="btn btn-primary" onclick="addService()">
+                        <i class="bi bi-plus-circle"></i> Добавить услугу
+                    </button>
+                </div>
+                
+                <div class="row" id="services-container">
+                    {% for service in content.services|default([]) %}
+                    <div class="col-md-6 mb-4" data-key="{{ service.slug }}">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ service.title }}</h5>
+                                <p class="card-text">{{ service.text[:100] }}{% if service.text|length > 100 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between">
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editService(this)"
+                                        data-title="{{ service.title }}"
+                                        data-description="{{ service.description|default('') }}"
+                                        data-slug="{{ service.slug }}">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteService(this, '{{ service.slug }}')">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Достопримечательности -->
+            <div class="tab-pane fade" id="sights" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Достопримечательности</h2>
+                    <button class="btn btn-primary" onclick="addSight()">
+                        <i class="bi bi-plus-circle"></i> Добавить достопримечательность
+                    </button>
+                </div>
+                
+                <div class="row" id="sights-container">
+                    {% for sight in content.sights|default([]) %}
+                    <div class="col-md-6 mb-4" data-key="{{ sight.slug }}">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ sight.title }}</h5>
+                                <p class="card-text">{{ sight.name[:100] }}{% if sight.name|length > 100 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between">
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editSight(this)"
+                                        data-title="{{ sight.title }}"
+                                        data-description="{{ sight.description|default('') }}"
+                                        data-slug="{{ sight.slug }}">
+                                        <i class="bi bi-pencil"></i> Редактировать
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSight(this, '{{ sight.slug }}')">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Настройки сайта -->
+            <div class="tab-pane fade" id="site" role="tabpanel">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3">
+                    <h2 class="h4">Настройки сайта</h2>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Основная информация</h5>
+                                <form id="site-info-form">
+                                    <div class="mb-3">
+                                        <label class="form-label">Название сайта</label>
+                                        <input type="text" class="form-control" name="site_title" value="{{ content.site.title|default('') }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Описание</label>
+                                        <textarea class="form-control" name="site_description">{{ content.site.description|default('') }}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                                </form>
+                            </div>
+                        </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Контакты</h5>
+                                <form id="contacts-form">
+                                    <div class="mb-3">
+                                        <label class="form-label">Телефон</label>
+                                        <input type="text" class="form-control" name="phone" value="{{ content.contacts.phone|default('') }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" value="{{ content.contacts.email|default('') }}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Адрес</label>
+                                        <input type="text" class="form-control" name="address" value="{{ content.contacts.address|default('') }}">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для редактирования -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Редактирование</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editContentType" name="content_type">
+                    <input type="hidden" id="editContentKey" name="content_key">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" class="form-control" id="editTitle" name="title" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Цена/Стоимость</label>
+                        <input type="text" class="form-control" id="editPrice" name="price">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Slug (уникальный идентификатор)</label>
+                        <input type="text" class="form-control" id="editSlug" name="slug" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" id="editDescription" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Изображения</label>
+                        <div id="editImagesContainer">
+                            <!-- Изображения будут добавлены динамически -->
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addEditImage()">
+                            <i class="bi bi-plus-circle"></i> Добавить изображение
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveEdit()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Глобальные переменные для URL-адресов
+const ADMIN_CONTENT_EDIT_URL = "{{ url_for('admin.edit_content') }}";
+const ADMIN_CONTENT_DELETE_URL = "{{ url_for('admin.delete_content') }}";
+
+// Глобальные переменные
+let currentEditType = '';
+let currentEditData = {};
+
+// Функции для добавления новых элементов
+function addHuntType() {
+    currentEditType = 'hunt_types';
+    currentEditData = {
+        title: '',
+        price: '',
+        slug: '',
+        description: '',
+        images: []
+    };
+    
+    openEditModal('Добавить вид охоты');
+}
+
+function addNews() {
+    currentEditType = 'season_announces';
+    currentEditData = {
+        title: '',
+        description: '',
+        slug: '',
+        images: []
+    };
+    
+    openEditModal('Добавить новость');
+}
+
+function addService() {
+    currentEditType = 'services';
+    currentEditData = {
+        title: '',
+        description: '',
+        slug: '',
+        images: []
+    };
+    
+    openEditModal('Добавить услугу');
+}
+
+function addSight() {
+    currentEditType = 'sights';
+    currentEditData = {
+        title: '',
+        description: '',
+        slug: '',
+        images: []
+    };
+    
+    openEditModal('Добавить достопримечательность');
+}
+
+// Функции для редактирования элементов
+function editHuntType(button) {
+    currentEditType = 'hunt_types';
+    currentEditData = {
+        title: button.getAttribute('data-title'),
+        price: button.getAttribute('data-price'),
+        slug: button.getAttribute('data-slug'),
+        description: button.getAttribute('data-description') || '',
+        images: []  // В реальном приложении нужно будет получать изображения отдельно
+    };
+    
+    openEditModal('Редактировать вид охоты');
+}
+
+function editNews(button) {
+    currentEditType = 'season_announces';
+    currentEditData = {
+        title: button.getAttribute('data-title'),
+        description: button.getAttribute('data-description'),
+        slug: button.getAttribute('data-slug'),
+        images: []  // В реальном приложении нужно будет получать изображения отдельно
+    };
+    
+    openEditModal('Редактировать новость');
+}
+
+function editService(button) {
+    currentEditType = 'services';
+    currentEditData = {
+        title: button.getAttribute('data-title'),
+        description: button.getAttribute('data-description'),
+        slug: button.getAttribute('data-slug'),
+        images: []  // В реальном приложении нужно будет получать изображения отдельно
+    };
+    
+    openEditModal('Редактировать услугу');
+}
+
+function editSight(button) {
+    currentEditType = 'sights';
+    currentEditData = {
+        title: button.getAttribute('data-title'),
+        description: button.getAttribute('data-description'),
+        slug: button.getAttribute('data-slug'),
+        images: []  // В реальном приложении нужно будет получать изображения отдельно
+    };
+    
+    openEditModal('Редактировать достопримечательность');
+}
+
+// Открытие модального окна редактирования
+function openEditModal(title) {
+    document.getElementById('editModalLabel').textContent = title;
+    document.getElementById('editContentType').value = currentEditType;
+    document.getElementById('editContentKey').value = currentEditData.slug || '';
+    
+    document.getElementById('editTitle').value = currentEditData.title || '';
+    document.getElementById('editPrice').value = currentEditData.price || '';
+    document.getElementById('editSlug').value = currentEditData.slug || '';
+    document.getElementById('editDescription').value = currentEditData.description || '';
+    
+    // Заполнение изображений
+    const container = document.getElementById('editImagesContainer');
+    container.innerHTML = '';
+    
+    if (currentEditData.images && Array.isArray(currentEditData.images)) {
+        currentEditData.images.forEach((img, index) => {
+            addImageToEditContainer(img, index);
+        });
+    }
+    
+    // Показать модальное окно
+    const modal = new bootstrap.Modal(document.getElementById('editModal'));
+    modal.show();
+}
+
+// Добавление изображения в контейнер редактирования
+function addImageToEditContainer(img, index) {
+    const container = document.getElementById('editImagesContainer');
+    const imgDiv = document.createElement('div');
+    imgDiv.className = 'input-group mb-2';
+    imgDiv.innerHTML = `
+        <input type="text" class="form-control" name="images" value="${img}" placeholder="Путь к изображению">
+        <button class="btn btn-outline-danger" type="button" onclick="removeEditImage(this)">Удалить</button>
+    `;
+    container.appendChild(imgDiv);
+}
+
+// Добавление нового поля для изображения
+function addEditImage() {
+    const container = document.getElementById('editImagesContainer');
+    const imgDiv = document.createElement('div');
+    imgDiv.className = 'input-group mb-2';
+    imgDiv.innerHTML = `
+        <input type="text" class="form-control" name="images" placeholder="Путь к изображению">
+        <button class="btn btn-outline-danger" type="button" onclick="removeEditImage(this)">Удалить</button>
+    `;
+    container.appendChild(imgDiv);
+}
+
+// Удаление поля изображения
+function removeEditImage(button) {
+    button.parentElement.remove();
+}
+
+// Сохранение изменений
+function saveEdit() {
+    const formData = new FormData(document.getElementById('editForm'));
+    const data = Object.fromEntries(formData.entries());
+    
+    // Сбор всех изображений
+    const imageInputs = document.querySelectorAll('#editImagesContainer input[name="images"]');
+    data.images = Array.from(imageInputs).map(input => input.value).filter(val => val.trim() !== '');
+    
+    // Удаление пустых значений
+    Object.keys(data).forEach(key => {
+        if (data[key] === '') delete data[key];
+    });
+    
+    fetch(ADMIN_CONTENT_EDIT_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            content_type: currentEditType,
+            content_key: data.slug,
+            content_data: JSON.stringify(data)
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Данные успешно сохранены');
+            location.reload();
+        } else {
+            alert('Ошибка при сохранении: ' + result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при сохранении');
+    });
+    
+    // Закрытие модального окна
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+    modal.hide();
+}
+
+// Функции для удаления элементов
+function deleteHuntType(button, slug) {
+    if (confirm('Вы уверены, что хотите удалить этот вид охоты?')) {
+        deleteContentItem('hunt_types', slug);
+    }
+}
+
+function deleteNews(button, slug) {
+    if (confirm('Вы уверены, что хотите удалить эту новость?')) {
+        deleteContentItem('season_announces', slug);
+    }
+}
+
+function deleteService(button, slug) {
+    if (confirm('Вы уверены, что хотите удалить эту услугу?')) {
+        deleteContentItem('services', slug);
+    }
+}
+
+function deleteSight(button, slug) {
+    if (confirm('Вы уверены, что хотите удалить эту достопримечательность?')) {
+        deleteContentItem('sights', slug);
+    }
+}
+
+// Общая функция для удаления элемента контента
+function deleteContentItem(contentType, contentKey) {
+    fetch(ADMIN_CONTENT_DELETE_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            content_type: contentType,
+            content_key: contentKey
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Элемент успешно удален');
+            location.reload();
+        } else {
+            alert('Ошибка при удалении: ' + result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при удалении');
+    });
+}
+
+// Добавление изображения в галерею
+function addGalleryImage() {
+    const galleryImages = document.getElementById('gallery-images');
+    const imgDiv = document.createElement('div');
+    imgDiv.className = 'col-md-3 mb-3';
+    imgDiv.innerHTML = `
+        <div class="card">
+            <div class="card-body p-2">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Путь к изображению">
+                <button class="btn btn-sm btn-outline-danger w-100" onclick="removeGalleryImage(this)">
+                    <i class="bi bi-trash"></i> Удалить
+                </button>
+            </div>
+        </div>
+    `;
+    galleryImages.appendChild(imgDiv);
+}
+
+// Удаление изображения из галереи
+function removeGalleryImage(button, imgPath = null) {
+    if (imgPath && !confirm('Вы уверены, что хотите удалить это изображение?')) {
+        return;
+    }
+    button.closest('.col-md-3').remove();
+}
+
+// Обработка формы настроек сайта
+document.getElementById('site-info-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    fetch(ADMIN_CONTENT_EDIT_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            content_type: 'site',
+            content_key: 'site',
+            content_data: JSON.stringify(data)
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Настройки сайта успешно сохранены');
+        } else {
+            alert('Ошибка при сохранении: ' + result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при сохранении');
+    });
+});
+
+// Обработка формы контактов
+document.getElementById('contacts-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    fetch(ADMIN_CONTENT_EDIT_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            content_type: 'contacts',
+            content_key: 'contacts',
+            content_data: JSON.stringify(data)
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert('Контакты успешно сохранены');
+        } else {
+            alert('Ошибка при сохранении: ' + result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при сохранении');
+    });
+});
+</script>
+{% endblock %}

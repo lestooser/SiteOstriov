@@ -1,0 +1,271 @@
+{% extends "admin/base.html" %}
+
+{% block title %}История изменений - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">История изменений</h1>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form id="filterForm" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Тип контента</label>
+                        <select class="form-select" name="content_type">
+                            <option value="">Все типы</option>
+                            <option value="hunt_types" {% if request.args.get('content_type') == 'hunt_types' %}selected{% endif %}>Виды охоты</option>
+                            <option value="season_announces" {% if request.args.get('content_type') == 'season_announces' %}selected{% endif %}>Новости/Анонсы</option>
+                            <option value="gallery" {% if request.args.get('content_type') == 'gallery' %}selected{% endif %}>Галерея</option>
+                            <option value="services" {% if request.args.get('content_type') == 'services' %}selected{% endif %}>Услуги</option>
+                            <option value="sights" {% if request.args.get('content_type') == 'sights' %}selected{% endif %}>Достопримечательности</option>
+                            <option value="site" {% if request.args.get('content_type') == 'site' %}selected{% endif %}>Настройки сайта</option>
+                            <option value="contacts" {% if request.args.get('content_type') == 'contacts' %}selected{% endif %}>Контакты</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Действие</label>
+                        <select class="form-select" name="action">
+                            <option value="">Все действия</option>
+                            <option value="create" {% if request.args.get('action') == 'create' %}selected{% endif %}>Создание</option>
+                            <option value="update" {% if request.args.get('action') == 'update' %}selected{% endif %}>Обновление</option>
+                            <option value="delete" {% if request.args.get('action') == 'delete' %}selected{% endif %}>Удаление</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Дата от</label>
+                        <input type="date" class="form-control" name="date_from" value="{{ request.args.get('date_from', '') }}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Дата до</label>
+                        <input type="date" class="form-control" name="date_to" value="{{ request.args.get('date_to', '') }}">
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                        <a href="{{ url_for('admin.content_history') }}" class="btn btn-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Пользователь</th>
+                                <th>Тип контента</th>
+                                <th>Ключ</th>
+                                <th>Действие</th>
+                                <th>Старое значение</th>
+                                <th>Новое значение</th>
+                                <th>Описание</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for change in changes.items %}
+                            <tr>
+                                <td>{{ change.changed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                <td>{{ change.admin.username }}</td>
+                                <td>{{ change.content_type }}</td>
+                                <td>{{ change.content_key }}</td>
+                                <td>
+                                    {% if change.action == 'create' %}
+                                        <span class="badge bg-success">Создание</span>
+                                    {% elif change.action == 'update' %}
+                                        <span class="badge bg-primary">Обновление</span>
+                                    {% elif change.action == 'delete' %}
+                                        <span class="badge bg-danger">Удаление</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ change.action }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if change.old_value %}
+                                        <button class="btn btn-sm btn-outline-info" data-change-id="{{ change.id }}" data-value-type="old" onclick="showDiffModal(this)">
+                                            <i class="bi bi-eye"></i> Просмотр
+                                        </button>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if change.new_value %}
+                                        <button class="btn btn-sm btn-outline-info" data-change-id="{{ change.id }}" data-value-type="new" onclick="showDiffModal(this)">
+                                            <i class="bi bi-eye"></i> Просмотр
+                                        </button>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ change.version.change_description if change.version and change.version.change_description else 'Без описания' }}</td>
+                                <td>
+                                    {% if change.action != 'delete' and change.version %}
+                                        <button class="btn btn-sm btn-outline-warning" data-version-id="{{ change.version.id }}" onclick="rollbackToVersion(this)">
+                                            <i class="bi bi-arrow-repeat"></i> Откатить
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Пагинация -->
+                <nav aria-label="История изменений">
+                    <ul class="pagination justify-content-center">
+                        {% if changes.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.content_history', 
+                                    page=changes.prev_num, 
+                                    content_type=request.args.get('content_type'), 
+                                    action=request.args.get('action'), 
+                                    date_from=request.args.get('date_from'), 
+                                    date_to=request.args.get('date_to')) }}">Предыдущая</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item disabled">
+                            <span class="page-link">Страница {{ changes.page }} из {{ changes.pages }}</span>
+                        </li>
+                        
+                        {% if changes.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.content_history', 
+                                    page=changes.next_num, 
+                                    content_type=request.args.get('content_type'), 
+                                    action=request.args.get('action'), 
+                                    date_from=request.args.get('date_from'), 
+                                    date_to=request.args.get('date_to')) }}">Следующая</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для просмотра значений -->
+<div class="modal fade" id="diffModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="diffModalLabel">Детали изменения</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="diffContent" class="bg-light p-3 rounded"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Глобальные переменные для URL-адресов (с правильными placeholder'ами)
+const ADMIN_CHANGE_DETAILS_URL = "{{ url_for('admin.change_details', change_id=0) }}".replace('/0/details', '/{change_id}/details');
+const ADMIN_ROLLBACK_VERSION_URL = "{{ url_for('admin.rollback_version', version_id=0) }}".replace('/0/rollback', '/{version_id}/rollback');
+
+// Функция для отображения деталей изменения
+function showDiffModal(button) {
+    const changeId = button.getAttribute('data-change-id');
+    const valueType = button.getAttribute('data-value-type');
+    
+    // В реальном приложении нужно будет сделать запрос к серверу за деталями
+    // Пока просто покажем сообщение
+    const url = ADMIN_CHANGE_DETAILS_URL.replace('{change_id}', changeId);
+    fetch(url)
+    .then(response => response.json())
+    .then(data => {
+        let content;
+        if (valueType === 'old') {
+            content = JSON.stringify(data.old_value, null, 2);
+            document.getElementById('diffModalLabel').textContent = 'Старое значение';
+        } else {
+            content = JSON.stringify(data.new_value, null, 2);
+            document.getElementById('diffModalLabel').textContent = 'Новое значение';
+        }
+        
+        document.getElementById('diffContent').textContent = content;
+        const modal = new bootstrap.Modal(document.getElementById('diffModal'));
+        modal.show();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при загрузке деталей изменения');
+    });
+}
+
+// Функция для отката к версии
+function rollbackToVersion(button) {
+    const versionId = button.getAttribute('data-version-id');
+    
+    if (confirm('Вы уверены, что хотите откатить к этой версии? Это создаст новую запись в истории изменений.')) {
+        const url = ADMIN_ROLLBACK_VERSION_URL.replace('{version_id}', versionId);
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                '_method': 'rollback'
+            })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('Версия успешно восстановлена');
+                location.reload();
+            } else {
+                alert('Ошибка при восстановлении версии: ' + result.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при восстановлении версии');
+        });
+    }
+}
+
+// Обработка формы фильтрации
+document.getElementById('filterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const params = new URLSearchParams();
+    
+    for (let [key, value] of formData.entries()) {
+        if (value) {
+            params.append(key, value);
+        }
+    }
+    
+    // Добавляем текущую страницу в параметры, чтобы не сбрасывать пагинацию
+    const currentPage = new URLSearchParams(window.location.search).get('page');
+    if (currentPage) {
+        params.append('page', currentPage);
+    }
+    
+    window.location.href = `${window.location.pathname}?${params.toString()}`;
+});
+</script>
+{% endblock %}
