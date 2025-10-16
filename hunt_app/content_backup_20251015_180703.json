@@ -1,0 +1,85 @@
+{
+  "site": {
+    "title": "Охотничье хозяйство «Энергия»",
+    "tagline": "Организация охоты в Московской области"
+  },
+  "cta": {
+    "button_text": "Заполнить заявление"
+  },
+  "services": [
+    {
+      "icon": "icon-hunt",
+      "title": "Организация охоты",
+      "text": "Полный комплекс услуг по организации охоты"
+    },
+    {
+      "icon": "icon-fish",
+      "title": "Рыболовный туризм",
+      "text": "Организация рыболовных поездок"
+    },
+    {
+      "icon": "icon-lodge",
+      "title": "Проживание",
+      "text": "Уютные домики для комфортного проживания"
+    }
+  ],
+  "hunt_types": [
+    {
+      "title": "Охота на кабана",
+      "price": "от 8000 руб./сутки",
+      "slug": "boar-hunt",
+      "images": [
+        "static/image/Изображение WhatsApp 2025-09-03 в 11.50.33_8c4f5fa1.jpg"
+      ]
+    },
+    {
+      "title": "Охота на лося",
+      "price": "от 10000 руб./сутки",
+      "slug": "moose-hunt",
+      "images": [
+        "static/image/Изображение WhatsApp 2025-09-03 в 11.50.33_122fd094.jpg"
+      ]
+    }
+  ],
+  "season_announces": [
+    {
+      "title": "Сезон охоты на лося",
+      "period": "1 июня - 31 августа",
+      "note": "Специальные условия для постоянных клиентов"
+    }
+  ],
+  "sights": [
+    {
+      "name": "Река Сестра",
+      "images": [
+        "static/image/Изображение WhatsApp 2025-10-13 в 08:49.51_d9f6db2a.jpg"
+      ]
+    }
+  ],
+  "gallery": {
+    "enabled": true,
+    "images": [
+      "static/image/Изображение WhatsApp 2025-09-03 в 11.50.33_8c4f5fa1.jpg",
+      "static/image/Изображение WhatsApp 2025-09-03 в 11.50.33_122fd094.jpg",
+      "static/image/Изображение WhatsApp 2025-10-08 в 20.37.37_c9bcd33d.jpg",
+      "static/image/Изображение WhatsApp 2025-10-13 в 08:49.51_d9f6db2a.jpg"
+    ]
+  },
+  "video": {
+    "enabled": false,
+    "embed_html": ""
+  },
+  "map": {
+    "enabled": true,
+    "embed_html": "<iframe src=\"https://yandex.ru/map-widget/v1/?um=constructor%3A...\"></iframe>"
+  },
+  "partner": {
+    "name": "ООО \"Рыболов-Тур\"",
+    "url": "https://fish-tour.example.com"
+  },
+  "contacts": {
+    "email": "info@hunt-energy.ru",
+    "address": "Московская обл., Наро-Фоминский р-н, д. Охотничье",
+    "copyright": "© 2025 Охотничье хозяйство «Энергия». Все права защищены."
+  }
+}
